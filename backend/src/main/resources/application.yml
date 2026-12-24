@@ -1,0 +1,70 @@
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+
+spring:
+  application:
+    name: medismart-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/medismart}
+    username: ${DB_USERNAME:medismart}
+    password: ${DB_PASSWORD:medismart123}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      pool-name: MediSmartPool
+
+  jpa:
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+        jdbc:
+          time_zone: Asia/Kolkata
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+# ---------------------------------------------------------------------------
+# MediSmart application settings
+# ---------------------------------------------------------------------------
+medismart:
+  ai:
+    # auto | gemini | ollama | fallback
+    #  auto     -> use Gemini when GEMINI_API_KEY is set, otherwise offline fallback
+    provider: ${AI_PROVIDER:auto}
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-1.5-flash}
+      base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta/models}
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      model: ${OLLAMA_MODEL:llama3.2}
+  queue:
+    # Average consultation time used to estimate the patient's waiting time
+    avg-minutes-per-patient: ${AVG_MINUTES_PER_PATIENT:8}
+  billing:
+    gst-rate: ${GST_RATE:18}
+  # Identity printed on the OPD token slip and on the GST tax invoice.
+  hospital:
+    name: ${HOSPITAL_NAME:MediSmart Multispeciality Hospital}
+    tagline: ${HOSPITAL_TAGLINE:Smart Care. Smarter Tokens.}
+    address: ${HOSPITAL_ADDRESS:Plot 24, Health City, Sector 18, New Delhi - 110001}
+    phone: ${HOSPITAL_PHONE:+91 11 4567 8900}
+    email: ${HOSPITAL_EMAIL:care@medismart.ai}
+    gstin: ${HOSPITAL_GSTIN:07AABCM1234F1Z5}
+    registration-no: ${HOSPITAL_REG_NO:DL-HOSP-2024-7781}
+    emergency-phone: ${HOSPITAL_EMERGENCY:+91 11 4567 8911}
+  seed:
+    enabled: ${SEED_DATA:true}
+
+logging:
+  level:
+    com.medismart: INFO

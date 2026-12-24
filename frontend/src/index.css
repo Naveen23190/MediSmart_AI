@@ -1,0 +1,232 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --brand-teal: 20 184 166;
+    --brand-cyan: 6 182 212;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply font-sans text-slate-800 antialiased;
+    background-color: #f1f6f9;
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+}
+
+@layer components {
+  /* ---------- Glassmorphism panel ---------- */
+  .glass {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.75) 0%,
+      rgba(255, 255, 255, 0.45) 100%
+    );
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+  }
+
+  .glass-dark {
+    background: linear-gradient(
+      135deg,
+      rgba(15, 23, 42, 0.55) 0%,
+      rgba(8, 51, 68, 0.4) 100%
+    );
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  /* ---------- 3D card ---------- */
+  .card-3d {
+    transform: translateZ(0);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.05),
+      0 4px 8px -2px rgba(8, 145, 178, 0.18),
+      0 12px 24px -6px rgba(8, 145, 178, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    will-change: transform, box-shadow;
+  }
+
+  .card-3d:hover {
+    transform: translateY(-6px) scale(1.005);
+    box-shadow: 0 2px 2px rgba(15, 23, 42, 0.06),
+      0 10px 20px -4px rgba(8, 145, 178, 0.24),
+      0 28px 52px -12px rgba(8, 145, 178, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  .press-3d {
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .press-3d:active {
+    transform: translateY(2px) scale(0.99);
+    box-shadow: 0 2px 6px -1px rgba(8, 145, 178, 0.3);
+  }
+
+  /* ---------- Gradient text ---------- */
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(120deg, #0d9488 0%, #06b6d4 45%, #0ea5e9 100%);
+  }
+
+  .text-gradient-light {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(120deg, #ffffff 0%, #a5f3fc 60%, #67e8f9 100%);
+  }
+}
+
+@layer utilities {
+  /* ---------- 3D helpers ---------- */
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .perspective {
+    perspective: 1200px;
+  }
+
+  .perspective-near {
+    perspective: 700px;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+
+  /* ---------- Animated gradient background ---------- */
+  .animated-gradient {
+    background-image: linear-gradient(
+      120deg,
+      #0891b2 0%,
+      #14b8a6 30%,
+      #06b6d4 60%,
+      #0ea5e9 100%
+    );
+    background-size: 300% 300%;
+    animation: gradient-shift 12s ease infinite;
+  }
+
+  /* ---------- Scrollbar ---------- */
+  .scrollbar-slim {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(8, 145, 178, 0.5) transparent;
+  }
+
+  .scrollbar-slim::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .scrollbar-slim::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-slim::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #14b8a6, #06b6d4);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  .scrollbar-slim::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #0d9488, #0891b2);
+    background-clip: content-box;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Global scrollbar (page) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #14b8a6, #06b6d4);
+  border-radius: 999px;
+  border: 2px solid #f1f6f9;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #0d9488, #0891b2);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .card-3d,
+  .press-3d,
+  .animated-gradient,
+  .animate-float,
+  .animate-blob,
+  .animate-pulse-glow {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Print: only the document (token slip / tax invoice) is printed.   */
+/* ---------------------------------------------------------------- */
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .printable,
+  .printable * {
+    visibility: visible;
+  }
+
+  .printable {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  @page {
+    margin: 12mm;
+  }
+}
+

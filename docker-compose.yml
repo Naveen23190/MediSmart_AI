@@ -1,0 +1,99 @@
+# MediSmart AI - full stack (postgres + pgadmin + spring boot + react)
+#
+#   docker compose up --build
+#
+#   React       -> http://localhost:3000
+#   Spring Boot -> http://localhost:8080/api/health
+#   pgAdmin     -> http://localhost:5050   (admin@medismart.com / admin123)
+#   PostgreSQL  -> localhost:5432          (medismart / medismart123)
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: medismart-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-medismart}
+      POSTGRES_USER: ${POSTGRES_USER:-medismart}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-medismart123}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-medismart} -d ${POSTGRES_DB:-medismart}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - medismart
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: medismart-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@medismart.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin123}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - medismart
+
+  backend:
+    build:
+      context: ./backend
+    container_name: medismart-backend
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-medismart}
+      DB_USERNAME: ${POSTGRES_USER:-medismart}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-medismart123}
+      DDL_AUTO: update
+      AI_PROVIDER: ${AI_PROVIDER:-auto}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-1.5-flash}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+      AVG_MINUTES_PER_PATIENT: ${AVG_MINUTES_PER_PATIENT:-8}
+      GST_RATE: ${GST_RATE:-18}
+      HOSPITAL_NAME: ${HOSPITAL_NAME:-MediSmart Multispeciality Hospital}
+      HOSPITAL_ADDRESS: ${HOSPITAL_ADDRESS:-Plot 24, Health City, Sector 18, New Delhi - 110001}
+      HOSPITAL_PHONE: ${HOSPITAL_PHONE:-+91 11 4567 8900}
+      HOSPITAL_EMAIL: ${HOSPITAL_EMAIL:-care@medismart.ai}
+      HOSPITAL_GSTIN: ${HOSPITAL_GSTIN:-07AABCM1234F1Z5}
+      SEED_DATA: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - medismart
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: medismart-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - medismart
+
+volumes:
+  pgdata:
+  pgadmin_data:
+
+networks:
+  medismart:
+    driver: bridge
